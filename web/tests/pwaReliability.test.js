@@ -90,3 +90,23 @@ test('font files are served from the app, with licensed local copies',()=>{
  }
  assert.doesNotMatch(read('public/index.html'),/fonts\.googleapis\.com/);
 });
+test('room recovery snapshot demands a logged-in member and never includes private hands',async()=>{
+ const handler=require('../api/rooms/sync'),res=response();await handler({method:'GET',headers:{},query:{code:'TEST'}},res);assert.equal(res.statusCode,401);
+ const store=require('../lib/roomStore'),original=store.loadRoom;
+ store.loadRoom=async()=>({code:'TEST',state:'aguardando_jogadores',revision:1,creatorId:'actual',players:new Map([['actual',{userId:'actual',nickname:'Player',hand:['secret'],active:true,connected:true}],['other',{userId:'other',nickname:'Other',hand:['hidden'],active:true,connected:true}]]),playerOrder:['actual','other']});
+ try{
+  const stranger=response();await handler({method:'GET',headers:{},authUser:{id:'stranger'},query:{code:'TEST'}},stranger);assert.equal(stranger.statusCode,403);
+  const member=response();await handler({method:'GET',headers:{},authUser:{id:'actual'},query:{code:'TEST'}},member);assert.equal(member.statusCode,200);assert.equal(member.body.players.length,2);assert.doesNotMatch(JSON.stringify(member.body),/secret|hidden/);
+ }finally{store.loadRoom=original;}
+});
+test('HTTP recovery converges the lobby when the realtime channel is unavailable',async()=>{
+ const emitted=[];
+ const ctx=vm.createContext({localStorage:{getItem:()=>null},AuthClient:{headers:()=>({})},App:{state:{currentScreen:'lobby',roundNumber:0}},console});
+ vm.runInContext(read('public/js/socket.js')+';globalThis.socket=SocketClient;',ctx);
+ const s=ctx.socket;s.roomCode='TEST';s.pusher={connection:{state:'unavailable'}};s._emit=(type,data)=>emitted.push([type,data]);
+ s._getJSON=async()=>({code:'TEST',state:'aguardando_jogadores',revision:1,players:[{nickname:'One'},{nickname:'Two'},{nickname:'Three'}]});
+ await s._pollSnapshot();
+ assert.equal(emitted.find(e=>e[0]==='player_list_update')[1].players.length,3);
+ s.pusher.connection.state='connected';s.channel={subscribed:true};s._getJSON=async()=>{throw Error('must not poll healthy channel');};await s._pollSnapshot();
+ assert.equal(emitted.filter(e=>e[0]==='player_list_update').length,1);
+});

@@ -8,7 +8,7 @@ a economia, o baralho ou o schema.
   com tentativa de reconexão. O service worker não armazena HTML do jogo, API,
   mão do jogador ou scripts antigos: partidas continuam exclusivamente online.
 - Erros transitórios não apagam o token; apenas sessão rejeitada (401/403).
-- Inicialização do Pusher tem retry e recuperação após falha.
+- Inicialização do Pusher tem retry e recuperação após falha. Quando a conexão em tempo real não está inscrita, um snapshot HTTP autenticado sincroniza jogadores, rodadas e resultados, sem cache nem exposição das mãos; a consulta para assim que o Pusher volta.
 - Ações de jogo e sala usam a identidade autenticada; próximas rodadas
   respeitam o período de resultado, com proteção de concorrência já existente.
 - Fontes Outfit e Inter hospedadas no próprio app (licenças OFL incluídas);

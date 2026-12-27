@@ -10,5 +10,6 @@ module.exports=(req,res)=>dispatch(req,res,{fixed:{
  'leave':require('../api/rooms/leave'),
  'preview':require('../api/rooms/preview'),
  'ready':require('../api/rooms/ready'),
- 'spectate':require('../api/rooms/spectate')
+ 'spectate':require('../api/rooms/spectate'),
+ 'sync':require('../api/rooms/sync')
 }});
