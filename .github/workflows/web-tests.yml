@@ -34,7 +34,7 @@ jobs:
           path: web/test-output.log
 
   visual:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -86,6 +86,12 @@ jobs:
           VISUAL_BASE_URL: http://127.0.0.1:4173
           VISUAL_OUT: ${{ github.workspace }}/visual-artifacts
         run: node web/tests/multiplayerBrowserAcceptance.js
+      - name: Run mobile PWA offline and reconnection acceptance
+        env:
+          NODE_PATH: /tmp/cartaralho-visual/node_modules
+          VISUAL_BASE_URL: http://127.0.0.1:4173
+          VISUAL_OUT: ${{ github.workspace }}/visual-artifacts
+        run: node web/tests/pwaBrowserAcceptance.js
       - name: Upload visual evidence
         if: always()
         uses: actions/upload-artifact@v4

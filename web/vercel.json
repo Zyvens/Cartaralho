@@ -20,6 +20,8 @@
     { "src": "/api/social/(?<path>.*)", "dest": "/serverless/social.js?__path=$path" },
     { "src": "/api/admin/(?<path>.*)", "dest": "/serverless/admin.js?__path=$path" },
     { "src": "/api/(?<path>.*)", "dest": "/serverless/root.js?__path=$path" },
+    { "src": "/sw\\.js", "headers": { "Cache-Control": "no-cache, max-age=0, must-revalidate", "Service-Worker-Allowed": "/" }, "dest": "/public/sw.js" },
+    { "src": "/manifest\\.webmanifest", "headers": { "Content-Type": "application/manifest+json", "Cache-Control": "no-cache, max-age=0, must-revalidate" }, "dest": "/public/manifest.webmanifest" },
     { "src": "/", "dest": "/public/index.html" },
     { "src": "/(?<path>.*)", "dest": "/public/$path" }
   ]
